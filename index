@@ -1,0 +1,300 @@
+<!doctype html><html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>開工通行證 Trial</title>
+<meta name="claude:search" content="Mobile trial app prototype for construction workers: four-language (Chinese, English, Urdu, Hindi) daily site entry pass with toolbox talk, PPE photo check, location check-in, entry QR code, SOS and check-out, plus a supervisor dashboard. Demo for a Hong Kong water mains contract.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: sticky navy contract header, tab switch Worker/Admin; worker = phone-width column of big cards; admin = wide dashboard. */
+:root{--bg:#eef2f6;--card:#fff;--ink:#0f2a43;--mut:#5b6e82;--line:#d5dde6;--navy:#0f2a43;--yel:#ffc20e;--org:#ff7a1a;--ok:#1e8a42;--okbg:#e2f5e8;--warn:#a86400;--warnbg:#fff1d6;--bad:#c62828;--badbg:#fde6e6;--blue:#1565c0;--bluebg:#e3effd;--gray:#6b7785;--graybg:#e9edf1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1623;--card:#13263a;--ink:#eaf1f8;--mut:#9db0c3;--line:#27425d;--ok:#5fd382;--okbg:#12361f;--warn:#ffc65c;--warnbg:#3b2a08;--bad:#ff8a8a;--badbg:#3d1414;--blue:#7db8ff;--bluebg:#12294a;--gray:#a5b2c0;--graybg:#1f3347;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1623;--card:#13263a;--ink:#eaf1f8;--mut:#9db0c3;--line:#27425d;--ok:#5fd382;--okbg:#12361f;--warn:#ffc65c;--warnbg:#3b2a08;--bad:#ff8a8a;--badbg:#3d1414;--blue:#7db8ff;--bluebg:#12294a;--gray:#a5b2c0;--graybg:#1f3347;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans HK","PingFang HK","Noto Sans CJK HK","Microsoft JhengHei",system-ui,sans-serif;font-size:15px;line-height:1.4}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 28px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--navy);color:#fff;border-bottom:4px solid var(--yel)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:30}
+.hd{display:flex;gap:10px;align-items:center;padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));flex-wrap:wrap}
+.hd b{background:var(--yel);color:#111;padding:3px 9px;border-radius:5px;font-size:14px;white-space:nowrap}
+.hd span{font-size:11.5px;line-height:1.3;opacity:.92;min-width:0;flex:1 1 180px}
+.tabs{display:flex;background:#0a2236}
+.tabs button{flex:1;padding:11px 6px;border:0;border-bottom:3px solid transparent;background:none;color:#9fb6cc;font:700 14px inherit;font-family:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{color:#fff;border-color:var(--org);background:#10304b}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+main{max-width:460px;margin:0 auto;padding-top:14px}
+main.adm{max-width:1000px}
+.l{display:block;min-width:0}.l b{display:block;font-size:1.05em}.l i{display:block;font-style:normal;font-size:.8em;opacity:.85;font-weight:400}
+.l i.ur{font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif;font-size:.92em}.l i[lang=hi]{font-family:"Noto Sans Devanagari",sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.h{font-size:1.15em;margin-bottom:8px}
+.steps{display:flex;gap:6px;margin-bottom:12px}
+.steps div{flex:1;text-align:center;font-size:11px;padding:6px 2px;border-radius:8px;background:var(--graybg);color:var(--gray)}
+.steps div.on{background:var(--org);color:#fff;font-weight:700}.steps div.done{background:var(--okbg);color:var(--ok)}
+.steps small{display:block;font-size:10px;opacity:.85}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px 12px;background:var(--org);color:#fff;font:inherit;font-family:inherit;cursor:pointer;margin-top:10px;text-align:center}
+.btn .l i{opacity:.92}
+.btn.g{background:var(--ok);color:#fff}.btn.alt{background:var(--graybg);color:var(--ink)}.btn.red{background:var(--bad);color:#fff}
+:root:not([data-theme]) .btn.g{color:#fff}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+input,select{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-family:inherit;margin:4px 0 10px}
+.hz{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;background:var(--warnbg);margin-bottom:8px}
+.hz span.n{font-size:22px}
+.item{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.item .th{width:64px;height:64px;border-radius:10px;background:var(--graybg);flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden}
+.item .th img{width:100%;height:100%;object-fit:cover}
+.item .tx{flex:1;min-width:0}
+.pill{display:inline-block;border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:700;margin-top:4px}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-pend{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-work{background:var(--bluebg);color:var(--blue)}.p-out{background:var(--graybg);color:var(--gray)}
+.mini{font-size:12px;padding:8px 12px;border-radius:9px;border:0;background:var(--navy);color:#fff;cursor:pointer;font-family:inherit}
+.photo{display:inline-block}.photo input{display:none}
+.pass{text-align:center;border-radius:16px;padding:16px;border:3px solid}
+.pass.ok{background:var(--okbg);border-color:var(--ok)}.pass.pend{background:var(--warnbg);border-color:var(--warn)}.pass.bad{background:var(--badbg);border-color:var(--bad)}
+.pass .big{font-size:1.3em;margin:6px 0}
+.code{font:900 38px/1.1 ui-monospace,Menlo,monospace;letter-spacing:6px;margin:8px 0;font-variant-numeric:tabular-nums}
+#qr{display:flex;justify-content:center;background:#fff;padding:10px;border-radius:10px;width:fit-content;margin:8px auto}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font:900 26px/1.1 inherit;font-variant-numeric:tabular-nums}.kpi span{font-size:12px;color:var(--mut)}
+.kpi.alert b{color:var(--bad)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+tr.row{cursor:pointer}tr.row:hover{background:var(--graybg)}
+.bar{display:flex;gap:2px}.bar i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.row2 input{width:auto;flex:1 1 140px;margin:0}
+.det{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}
+.det figure{margin:0;text-align:center;font-size:12px}.det img,.det .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--graybg);display:flex;align-items:center;justify-content:center;font-size:30px}
+.demo{font-size:11px;background:var(--yel);color:#111;border-radius:4px;padding:1px 5px;margin-left:5px;font-weight:700}
+a{color:var(--blue)}
+.foot{font-size:11.5px;color:var(--mut);text-align:center;margin-top:14px;line-height:1.5}
+@media (prefers-reduced-motion:no-preference){.pass{animation:in .3s}@keyframes in{from{transform:scale(.96);opacity:.5}}}
+</style>
+</head><body>
+<header>
+ <div class="hd"><b>Contract No. 10/WSD/24</b><span>小型水管改善定期合約 2024–2029<br>Term Contract for Improvement of Small Water Mains 2024–2029</span></div>
+ <div class="tabs" role="tablist"><button role="tab" id="tw" aria-selected="true">👷 師傅 Worker</button><button role="tab" id="ta" aria-selected="false">🖥 後台 Admin</button></div>
+</header>
+<div class="wrap"><main id="m"></main>
+<div class="foot" id="ft"></div></div>
+<script>
+function qrMatrix(text){
+ const data=[...new TextEncoder().encode(text)];
+ const VT=[null,{n:26,e:7,b:1},{n:44,e:10,b:1},{n:70,e:15,b:1},{n:100,e:20,b:1},{n:134,e:26,b:1}];
+ let v=1;for(;v<=5;v++){if(data.length<=VT[v].n-VT[v].e*VT[v].b-2)break}
+ if(v>5)return null;
+ const {n,e,b}=VT[v],dcw=n-e*b,size=17+4*v;
+ const bits=[],put=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+ put(4,4);put(data.length,8);data.forEach(x=>put(x,8));
+ put(0,Math.min(4,dcw*8-bits.length));while(bits.length%8)bits.push(0);
+ for(let p=0xEC;bits.length<dcw*8;p^=0xEC^0x11)put(p,8);
+ const cw=[];for(let i=0;i<bits.length;i+=8){let x=0;for(let j=0;j<8;j++)x=x*2+bits[i+j];cw.push(x)}
+ const exp=[],log=[];let x=1;for(let i=0;i<255;i++){exp[i]=x;log[x]=i;x<<=1;if(x&256)x^=0x11d}for(let i=255;i<512;i++)exp[i]=exp[i-255];
+ const mul=(a,c)=>a&&c?exp[log[a]+log[c]]:0;
+ let gen=[1];for(let i=0;i<e;i++){const ng=Array(gen.length+1).fill(0);gen.forEach((c,j)=>{ng[j]^=c;ng[j+1]^=mul(c,exp[i])});gen=ng}
+ const per=dcw/b,blocks=[],eccs=[];
+ for(let k=0;k<b;k++){const d=cw.slice(k*per,(k+1)*per);blocks.push(d);let r=Array(e).fill(0);for(const dd of d){const f=dd^r[0];r.shift();r.push(0);for(let j=0;j<e;j++)r[j]^=mul(gen[j+1],f)}eccs.push(r)}
+ const all=[];for(let i=0;i<per;i++)blocks.forEach(bl=>all.push(bl[i]));for(let i=0;i<e;i++)eccs.forEach(r=>all.push(r[i]));
+ const ab=[];all.forEach(c=>{for(let i=7;i>=0;i--)ab.push((c>>i)&1)});
+ const M=Array.from({length:size},()=>Array(size).fill(0)),F=Array.from({length:size},()=>Array(size).fill(false));
+ const set=(x,y,val)=>{if(x>=0&&y>=0&&x<size&&y<size){M[y][x]=val?1:0;F[y][x]=true}};
+ for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+ for(const [cx,cy] of [[3,3],[size-4,3],[3,size-4]])for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy));set(cx+dx,cy+dy,d!==2&&d!==4)}
+ if(v>=2){const c=4*v+10;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(c+dx,c+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+ for(let i=0;i<9;i++){if(i!==6){set(8,i,0);set(i,8,0)}}for(let i=0;i<8;i++){set(size-1-i,8,0);set(8,size-1-i,0)}
+ let k=0;
+ for(let right=size-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const xx=right-j,up=((right+1)&2)===0,yy=up?size-1-vert:vert;if(!F[yy][xx]&&k<ab.length){M[yy][xx]=ab[k++]}}}
+ const MF=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+ const build=mask=>{const G=M.map(r=>r.slice());
+  for(let y=0;y<size;y++)for(let xx=0;xx<size;xx++)if(!F[y][xx]&&MF[mask](xx,y))G[y][xx]^=1;
+  const fd=(1<<3)|mask;let rem=fd;for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);
+  const fb=((fd<<10)|rem)^0x5412,bt=i=>(fb>>>i)&1;
+  for(let i=0;i<=5;i++)G[i][8]=bt(i);G[7][8]=bt(6);G[8][8]=bt(7);G[8][7]=bt(8);for(let i=9;i<15;i++)G[8][14-i]=bt(i);
+  for(let i=0;i<8;i++)G[8][size-1-i]=bt(i);for(let i=8;i<15;i++)G[size-15+i][8]=bt(i);
+  G[size-8][8]=1;return G};
+ const pen=G=>{let p=0;
+  for(let t=0;t<2;t++)for(let i=0;i<size;i++){let run=1;for(let j=1;j<size;j++){const a=t?G[j][i]:G[i][j],c=t?G[j-1][i]:G[i][j-1];if(a===c){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}}
+  for(let y=0;y<size-1;y++)for(let xx=0;xx<size-1;xx++){const c=G[y][xx];if(c===G[y][xx+1]&&c===G[y+1][xx]&&c===G[y+1][xx+1])p+=3}
+  const pat=[1,0,1,1,1,0,1,0,0,0,0],pat2=pat.slice().reverse();
+  for(let t=0;t<2;t++)for(let i=0;i<size;i++)for(let j=0;j<=size-11;j++){let m1=true,m2=true;for(let k=0;k<11;k++){const c=t?G[j+k][i]:G[i][j+k];if(c!==pat[k])m1=false;if(c!==pat2[k])m2=false}if(m1)p+=40;if(m2)p+=40}
+  let dk=0;for(const r of G)for(const c of r)dk+=c;p+=Math.floor(Math.abs(dk*20-size*size*10)/(size*size))*10;return p};
+ let best=null,bp=1e9;for(let m=0;m<8;m++){const G=build(m),pp=pen(G);if(pp<bp){bp=pp;best=G}}
+ return best;
+}
+function qrSvg(text,px){const M=qrMatrix(text);if(!M)return'';const n=M.length,q=4;let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(M[y][x])d+=`M${x+q} ${y+q}h1v1h-1z`;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+2*q} ${n+2*q}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+
+const CFG={contract:'10/WSD/24',credits:'製作 Produced by 安全部 Safety Department：安全主任 郭○漢 · 安全主任 曾○熙 · 安全督導員 ○○○'};
+const T={
+title:['開工通行證','Site Entry Pass','سائٹ انٹری پاس','साइट एंट्री पास'],
+wid:['工人編號','Worker ID','ورکر آئی ڈی','वर्कर आईडी'],nm:['姓名','Name','نام','नाम'],trade:['工種','Trade','پیشہ','कार्य'],
+start:['開始','Start','شروع کریں','शुरू करें'],next:['下一步','Next','اگلا','अगला'],back:['返回','Back','واپس','वापस'],
+s1:['班前確認','Toolbox talk','ٹول باکس ٹاک','टूलबॉक्स टॉक'],s2:['安全裝備','PPE check','حفاظتی سامان','पीपीई जाँच'],s3:['位置報點','Location','مقام','लोकेशन'],s4:['通行證','Entry pass','انٹری پاس','एंट्री पास'],
+tb:['今日三個重點','Today\'s 3 key points','آج کے تین اہم نکات','आज के तीन मुख्य बिंदु'],
+h1:['趕工不省步驟','Rushing: never skip safety steps','جلدی میں بھی حفاظتی اقدامات نہ چھوڑیں','जल्दी में भी सुरक्षा के कदम न छोड़ें'],
+h2:['天冷路滑，先熱身','Cold and slippery: warm up first','سردی اور پھسلن: پہلے وارم اپ کریں','ठंड और फिसलन: पहले वार्म-अप करें'],
+h3:['開工先檢查機械和渠壁','Check plant and trench before starting','کام سے پہلے مشین اور خندق چیک کریں','काम से पहले मशीन और खाई जाँचें'],
+und:['我已明白','I understand','میں سمجھ گیا','मैं समझ गया'],
+ppe:['影相檢查安全裝備','Take a photo of each item','ہر چیز کی تصویر لیں','हर चीज़ की फ़ोटो लें'],
+helmet:['安全帽','Safety helmet','حفاظتی ہیلمٹ','सेफ्टी हेलमेट'],vest:['反光衣','Hi-vis vest','ریفلیکٹو جیکٹ','रिफ्लेक्टिव जैकेट'],uniform:['制服','Uniform','یونیفارم','यूनिफ़ॉर्म'],boots:['安全鞋','Safety boots','حفاظتی جوتے','सेफ्टी जूते'],
+photo:['影相','Take photo','تصویر لیں','फ़ोटो लें'],retake:['重影','Retake','دوبارہ لیں','दोबारा लें'],
+ok:['已通過','OK','پاس','पास'],pend:['待督導員確認','Supervisor to confirm','نگران کی تصدیق باقی','सुपरवाइज़र की पुष्टि बाकी'],rec:['已拍照','Photo taken','تصویر لی گئی','फ़ोटो ली गई'],
+wear:['請穿戴好才影相','Wear the item before the photo','تصویر سے پہلے سامان پہنیں','फ़ोटो से पहले सामान पहनें'],
+loc:['位置報點','Share your location','اپنا مقام بھیجیں','अपनी लोकेशन भेजें'],locBtn:['取得我的位置','Get my location','میرا مقام حاصل کریں','मेरी लोकेशन प्राप्त करें'],
+locOk:['已報點','Location recorded','مقام درج ہو گیا','लोकेशन दर्ज हुई'],locFail:['未能取得定位','Location unavailable','مقام دستیاب نہیں','लोकेशन उपलब्ध नहीं'],
+locDemo:['用示範位置','Use demo location','ڈیمو مقام استعمال کریں','डेमो लोकेशन इस्तेमाल करें'],locSkip:['略過','Skip','چھوڑیں','छोड़ें'],
+passOk:['已通過 · 可入場','Cleared to enter','داخلے کی اجازت ہے','प्रवेश की अनुमति है'],passPend:['等待督導員確認','Waiting for supervisor','نگران کے جواب کا انتظار','सुपरवाइज़र की प्रतीक्षा'],
+passNo:['未通過，請重新檢查','Not cleared — redo PPE check','منظور نہیں — دوبارہ جانچ کریں','अस्वीकृत — पीपीई जाँच दोबारा करें'],
+show:['請向保安或督導員出示','Show to security or supervisor','سیکیورٹی یا نگران کو دکھائیں','सुरक्षा या सुपरवाइज़र को दिखाएँ'],
+enter:['進入地盤開工','Enter site & start work','سائٹ میں داخل ہو کر کام شروع','साइट में प्रवेश कर काम शुरू'],
+onsite:['地盤中','On site','سائٹ پر','साइट पर'],sos:['緊急求救','EMERGENCY SOS','ایمرجنسی SOS','आपातकालीन SOS'],sosAsk:['確定要求救？','Send SOS?','SOS بھیجیں؟','SOS भेजें?'],
+sosSent:['已通知督導員','Supervisor notified','نگران کو اطلاع دے دی گئی','सुपरवाइज़र को सूचित किया गया'],yes:['確定','Yes','ہاں','हाँ'],cancel:['取消','Cancel','منسوخ','रद्द'],
+upd:['更新位置','Update location','مقام اپ ڈیٹ کریں','लोकेशन अपडेट करें'],out:['收工簽退','Finish & check out','کام ختم، چیک آؤٹ','काम खत्म, चेक-आउट'],
+bye:['辛苦了，平安收工！','Well done — home safe!','شکریہ، محفوظ گھر جائیں!','धन्यवाद, सुरक्षित घर जाएँ!'],home:['返回主頁','Home','ہوم','होम']
+};
+const L=k=>{const a=T[k];return `<span class="l"><b>${a[0]}</b><i>${a[1]}</i><i class="ur" dir="rtl" lang="ur">${a[2]}</i><i lang="hi">${a[3]}</i></span>`};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TRADES=['管工 Pipe fitter / پائپ فٹر / पाइप फिटर','地盤工人 General worker / عام مزدور / सामान्य मज़दूर','機手 Operator / آپریٹر / ऑपरेटर','電工 Electrician / الیکٹریشن / इलेक्ट्रीशियन','其他 Other / دیگر / अन्य'];
+const PPE=['helmet','vest','uniform','boots'],PPEI={helmet:'⛑️',vest:'🦺',uniform:'👕',boots:'🥾'};
+/* storage with in-memory fallback */
+const mem={};const st={get(k){try{const v=localStorage.getItem(k);return v==null?mem[k]??null:v}catch(e){return mem[k]??null}},set(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}};
+const load=(k,d)=>{try{return JSON.parse(st.get(k))??d}catch(e){return d}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hm=ts=>{if(!ts)return'–';const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+let recs=load('wsd24_recs',{}),me=load('wsd24_me',null),tab='worker',step=0,sosAsk=false,adminSel=null,demoSeeded=load('wsd24_demo',false);
+const save=()=>st.set('wsd24_recs',JSON.stringify(recs));
+const rkey=()=>today()+'_'+(me?me.id:'');
+const myRec=()=>recs[rkey()];
+function reload(){recs=load('wsd24_recs',recs)}
+/* demo data */
+function seed(){
+ const names=[['D001','陳志明','Chan Chi Ming',0],['D002','Muhammad Ali','',1],['D003','Rajesh Kumar','',0],['D004','李偉強','Lee Wai Keung',2],['D005','Ahmed Khan','',1],['D006','黃家豪','Wong Ka Ho',0],['D007','Sunil Sharma','',3],['D008','張建華','Cheung Kin Wa',1]];
+ const sts=['working','working','pending','working','cleared','out','working','rejected'],now=Date.now();
+ names.forEach((n,i)=>{const t=now-(9-i)*17*60000;const s=sts[i];
+  const ppe={};PPE.forEach(k=>ppe[k]={st:'ok',img:null});
+  if(s==='pending'||s==='rejected')ppe.vest={st:'pend',img:null};
+  if(i===4)ppe.boots={st:'ok',img:null};
+  recs[today()+'_'+n[0]]={id:n[0],name:n[1]+(n[2]?' '+n[2]:''),trade:TRADES[n[3]].split(' / ')[0],date:today(),tIn:t,ppe,toolbox:true,loc:{lat:22.3193+(i-4)*0.0008,lng:114.1694+(i%3)*0.001,acc:12+i*3,demo:true},code:String(100000+i*137311).slice(0,6),status:s,tStart:(s==='working'||s==='out')?t+9*60000:null,tOut:s==='out'?t+3*3600000:null,sos:i===6?[{t:now-5*60000}]:[],demo:true};});
+ save();demoSeeded=true;st.set('wsd24_demo','true');
+}
+if(!demoSeeded&&!Object.keys(recs).length)seed();
+/* image helpers */
+function fileToImg(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+function shrink(im,max){const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
+function hiVisRatio(im){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.drawImage(im,0,0,64,64);const d=x.getImageData(0,0,64,64).data;let n=0;
+ for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),df=mx-mn;if(mx<.55||df/mx<.6)continue;let h;if(df===0)continue;if(mx===r)h=60*(((g-b)/df)%6);else if(mx===g)h=60*((b-r)/df+2);else h=60*((r-g)/df+4);if(h<0)h+=360;if((h>=8&&h<=45)||(h>=60&&h<=85))n++}
+ return n/4096}
+/* ---------- worker ---------- */
+const STEPN=['s1','s2','s3','s4'];
+function stepper(){return `<div class="steps">`+STEPN.map((k,i)=>`<div class="${i<step-1?'done':i===step-1?'on':''}">${i+1}<small>${T[k][0]}<br>${T[k][1]}</small></div>`).join('')+`</div>`}
+function worker(){
+ reload();const m=$('#m');m.className='';
+ if(!me){m.innerHTML=`<div class="card"><div class="h">${L('title')}</div>
+  <label for="wid">${L('wid')}</label><input id="wid" inputmode="text" autocomplete="off" placeholder="W1234">
+  <label for="wnm">${L('nm')}</label><input id="wnm" autocomplete="off">
+  <label for="wtr">${L('trade')}</label><select id="wtr">${TRADES.map(t=>`<option value="${esc(t.split(' / ')[0])}">${esc(t)}</option>`).join('')}</select>
+  <button class="btn" id="go">${L('start')}</button></div>
+  <p class="note">試行版 Trial version · 資料只存在這部手機（瀏覽器）內 · Data stays on this device only.</p>`;
+  $('#go').onclick=()=>{const id=$('#wid').value.trim().toUpperCase(),nm=$('#wnm').value.trim();if(!id||!nm){($('#wid').value?$('#wnm'):$('#wid')).focus();return}me={id,name:nm,trade:$('#wtr').value};st.set('wsd24_me',JSON.stringify(me));step=1;worker()};return}
+ const r=myRec();
+ if(!r){if(step<1)step=1;} else if(step===0||step<4&&r.status!=='rejected'&&step<4&&r.code){ }
+ if(r&&r.status==='out'){return doneScreen()}
+ if(r&&(r.status==='working')){return workScreen(r)}
+ if(r&&r.code&&step<4)step=4;
+ if(!step)step=1;
+ ({1:s1,2:s2,3:s3,4:s4})[step](r);
+}
+function who(){return `<div class="note" style="margin:0 0 8px">👷 ${esc(me.name)} · ${esc(me.id)} · ${esc(me.trade)} <a href="#" id="sw">↺</a></div>`}
+function bindSw(){const a=$('#sw');if(a)a.onclick=e=>{e.preventDefault();me=null;st.set('wsd24_me','null');step=0;worker()}}
+function ensure(){let r=myRec();if(!r){r=recs[rkey()]={id:me.id,name:me.name,trade:me.trade,date:today(),tIn:Date.now(),ppe:{},toolbox:false,loc:null,code:null,status:'draft',sos:[]};save()}return r}
+function s1(){const m=$('#m');m.innerHTML=who()+stepper()+`<div class="card"><div class="h">${L('tb')}</div>`+['h1','h2','h3'].map((k,i)=>`<div class="hz"><span class="n">${['⏰','🌧️','🔎'][i]}</span>${L(k)}</div>`).join('')+`<button class="btn g" id="nx">${L('und')}</button></div>`;bindSw();
+ $('#nx').onclick=()=>{const r=ensure();r.toolbox=true;save();step=2;worker()}}
+function s2(){const m=$('#m'),r=ensure();
+ const all=PPE.every(k=>r.ppe[k]&&r.ppe[k].img);
+ m.innerHTML=who()+stepper()+`<div class="card"><div class="h">${L('ppe')}</div><div class="note" style="margin:-4px 0 10px">${T.wear[0]} · ${T.wear[1]}</div>`+PPE.map(k=>{const p=r.ppe[k];
+  return `<div class="item"><div class="th">${p&&p.img?`<img alt="" src="${p.img}">`:PPEI[k]}</div><div class="tx">${L(k)}${p?`<span class="pill ${p.st==='ok'?'p-ok':'p-pend'}">${p.st==='ok'?T.rec[0]+' · '+T.rec[1]:T.pend[0]+' · '+T.pend[1]}</span>`:''}</div>
+  <label class="mini photo" style="padding:10px"><input type="file" accept="image/*" capture="user" data-k="${k}">📷 ${p?T.retake[0]:T.photo[0]}<br><span style="opacity:.8;font-size:10px">${p?T.retake[1]:T.photo[1]}</span></label></div>`}).join('')+
+  `<p class="note">🧪 試行版：反光衣用顏色辨識示範，其餘由督導員抽查。Trial: vest uses a simple colour check; other items are spot-checked by a supervisor.</p>
+  <button class="btn" id="nx" ${all?'':'disabled'}>${L('next')}</button></div>`;bindSw();
+ m.querySelectorAll('input[type=file]').forEach(inp=>inp.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await fileToImg(f),c=shrink(im,260);const k=inp.dataset.k;let stt='ok';
+   if(k==='vest'){stt=hiVisRatio(im)>=0.05?'ok':'pend'}
+   r.ppe[k]={st:stt,img:c.toDataURL('image/jpeg',.6)};save();s2()}catch(err){}});
+ $('#nx').onclick=()=>{step=3;worker()}}
+function s3(){const m=$('#m'),r=ensure();
+ m.innerHTML=who()+stepper()+`<div class="card"><div class="h">${L('loc')}</div><div id="lres">${r.loc?locBox(r.loc):''}</div>
+  <button class="btn" id="gl">📍 ${L('locBtn')}</button><button class="btn alt" id="dm">${L('locDemo')}</button>
+  <button class="btn alt" id="sk">${L('locSkip')}</button>
+  <button class="btn g" id="nx" ${r.loc!==undefined&&(r.loc||r.locSkip)?'':'disabled'}>${L('next')}</button>
+  <p class="note">位置只作記錄，不限制範圍。Location is recorded only; there is no site-boundary restriction.</p></div>`;bindSw();
+ const done=loc=>{r.loc=loc;r.locSkip=!loc;save();s3()};
+ $('#gl').onclick=()=>{$('#lres').innerHTML=`<p class="note">…</p>`;if(!navigator.geolocation){fail();return}
+  navigator.geolocation.getCurrentPosition(p=>done({lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)}),fail,{enableHighAccuracy:true,timeout:9000})};
+ function fail(){$('#lres').innerHTML=`<div class="pill p-bad" style="display:block;border-radius:10px;padding:8px">${T.locFail[0]} · ${T.locFail[1]}<br><span dir="rtl">${T.locFail[2]}</span> · ${T.locFail[3]}</div>`}
+ $('#dm').onclick=()=>done({lat:22.3193+Math.random()*0.002,lng:114.1694+Math.random()*0.002,acc:15,demo:true});
+ $('#sk').onclick=()=>{r.loc=null;r.locSkip=true;save();s3()};
+ $('#nx').onclick=()=>{r.code=r.code||String(Math.floor(100000+Math.random()*900000));r.status=PPE.every(k=>r.ppe[k]&&r.ppe[k].st==='ok')?'cleared':'pending';r.tPass=Date.now();save();step=4;worker()}}
+function locBox(l){return `<div class="pill p-ok" style="display:block;border-radius:10px;padding:8px">✅ ${T.locOk[0]} · ${T.locOk[1]}<br>${l.lat.toFixed(5)}, ${l.lng.toFixed(5)} · ±${l.acc}m${l.demo?' · demo':''}</div>`}
+let poll=null;
+function s4(r){const m=$('#m');r=r||myRec();if(!r)return;
+ const cls=r.status==='cleared'?'ok':r.status==='pending'?'pend':'bad',msg=r.status==='cleared'?'passOk':r.status==='pending'?'passPend':'passNo';
+ m.innerHTML=who()+stepper()+`<div class="pass ${cls}"><div style="font-size:42px">${cls==='ok'?'✅':cls==='pend'?'⏳':'⛔'}</div><div class="big">${L(msg)}</div>
+  <div style="font-weight:700">${esc(r.name)} · ${esc(r.id)}</div><div class="note">${r.date} · ${esc(r.trade)} · 10/WSD/24</div>
+  ${r.status!=='rejected'?`<div id="qr"></div><div class="code">${r.code}</div><div class="note" style="color:inherit">${L('show')}</div>`:''}</div>
+  ${r.status==='cleared'?`<button class="btn g" id="en">${L('enter')}</button>`:''}
+  ${r.status==='rejected'?`<button class="btn" id="rd">${L('ppe')}</button>`:''}`;bindSw();
+ if(r.status!=='rejected'){const sv=qrSvg(`10WSD24|${r.id}|${r.date}|${r.code}`,190);if(sv)$('#qr').innerHTML=sv;else $('#qr').style.display='none'}
+ if($('#en'))$('#en').onclick=()=>{r.status='working';r.tStart=Date.now();save();worker()};
+ if($('#rd'))$('#rd').onclick=()=>{r.status='draft';r.code=null;PPE.forEach(k=>{if(r.ppe[k]&&r.ppe[k].st!=='ok')delete r.ppe[k]});save();step=2;worker()};
+ clearInterval(poll);if(r.status==='pending')poll=setInterval(()=>{reload();const n=myRec();if(n&&n.status!==r.status){clearInterval(poll);worker()}},2000)}
+function workScreen(r){const m=$('#m');
+ m.innerHTML=who()+`<div class="pass ok"><div style="font-size:40px">🟢</div><div class="big"><span class="l"><b>${T.onsite[0]}</b><i>${T.onsite[1]}</i><i class="ur" dir="rtl">${T.onsite[2]}</i><i lang="hi">${T.onsite[3]}</i></span></div><div class="note" style="color:inherit">${hm(r.tStart)} · ${esc(r.name)}</div></div>
+  ${sosAsk?`<div class="card" style="border-color:var(--bad);margin-top:12px"><div class="h">${L('sosAsk')}</div><button class="btn red" id="sy">${L('yes')}</button><button class="btn alt" id="sn">${L('cancel')}</button></div>`
+  :`<button class="btn red" id="so" style="font-size:1.1em;padding:20px">🆘 ${L('sos')}</button>`}
+  ${r.sos&&r.sos.length?`<p class="note" style="color:var(--bad);font-weight:700">🚨 ${T.sosSent[0]} · ${T.sosSent[1]} (${hm(r.sos[r.sos.length-1].t)})</p>`:''}
+  <button class="btn alt" id="up">📍 ${L('upd')}</button><div id="ur"></div>
+  <button class="btn" id="co">${L('out')}</button>`;bindSw();
+ const so=$('#so');if(so)so.onclick=()=>{sosAsk=true;workScreen(r)};
+ if($('#sn'))$('#sn').onclick=()=>{sosAsk=false;workScreen(r)};
+ if($('#sy'))$('#sy').onclick=()=>{r.sos=r.sos||[];r.sos.push({t:Date.now(),loc:r.loc});sosAsk=false;save();workScreen(r)};
+ $('#up').onclick=()=>{const ok=l=>{r.loc=l;save();$('#ur').innerHTML=locBox(l)};if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)}),()=>ok({lat:22.3193+Math.random()*0.002,lng:114.1694+Math.random()*0.002,acc:15,demo:true}),{timeout:7000});else ok({lat:22.3193,lng:114.1694,acc:15,demo:true})};
+ $('#co').onclick=()=>{r.status='out';r.tOut=Date.now();save();worker()}}
+function doneScreen(){$('#m').innerHTML=who()+`<div class="pass ok"><div style="font-size:48px">🏠</div><div class="big">${L('bye')}</div></div><button class="btn alt" id="hm">${L('home')}</button>`;bindSw();$('#hm').onclick=()=>{delete recs[rkey()];save();step=1;worker()}}
+/* ---------- admin ---------- */
+const SP={draft:['草稿','p-out'],pending:['待確認','p-pend'],cleared:['已通過','p-ok'],working:['地盤中','p-work'],out:['已收工','p-out'],rejected:['已退回','p-bad']};
+function admin(){reload();const m=$('#m');m.className='adm';
+ const rows=Object.values(recs).filter(r=>r.date===today()&&r.status!=='draft').sort((a,b)=>b.tIn-a.tIn);
+ const n=s=>rows.filter(r=>r.status===s).length,sos=rows.filter(r=>r.sos&&r.sos.length).length;
+ const ppeAll=rows.reduce((a,r)=>a+PPE.filter(k=>r.ppe[k]).length,0),ppeOk=rows.reduce((a,r)=>a+PPE.filter(k=>r.ppe[k]&&r.ppe[k].st==='ok').length,0);
+ const rate=ppeAll?Math.round(ppeOk/ppeAll*100)+'%':'–';
+ const sel=adminSel&&recs[adminSel]&&recs[adminSel].status!=='draft'?recs[adminSel]:null;
+ m.innerHTML=`<div class="kpis"><div class="kpi"><b>${rows.length}</b><span>今日登記 Registered</span></div><div class="kpi"><b>${n('working')}</b><span>地盤中 On site</span></div><div class="kpi"><b>${rate}</b><span>PPE 通過率 PPE pass rate</span></div><div class="kpi"><b>${n('pending')}</b><span>待確認 To confirm</span></div><div class="kpi ${sos?'alert':''}"><b>${sos}</b><span>求救 SOS</span></div></div>
+  <div class="card"><div class="h">核對通行證 Verify pass</div><div class="row2"><input id="vc" inputmode="numeric" maxlength="6" placeholder="6-digit code / 掃 QR 的號碼"><button class="mini" id="vb">核對 Check</button></div><div id="vr"></div></div>
+  <div class="tw"><table><thead><tr><th>時間 Time</th><th>編號 ID</th><th>姓名 Name</th><th>工種 Trade</th><th>PPE</th><th>狀態 Status</th><th>位置 Loc</th><th></th></tr></thead><tbody>
+  ${rows.map(r=>{const s=SP[r.status]||SP.draft;return `<tr class="row" data-k="${rkeyOf(r)}"><td>${hm(r.tIn)}</td><td>${esc(r.id)}${r.demo?'<span class="demo">DEMO</span>':''}</td><td>${esc(r.name)}</td><td>${esc(r.trade)}</td><td><span class="bar">${PPE.map(k=>`<i title="${k}" style="background:${r.ppe[k]?(r.ppe[k].st==='ok'?'var(--ok)':'var(--warn)'):'var(--line)'}"></i>`).join('')}</span></td><td><span class="pill ${s[1]}">${s[0]}</span></td><td>${r.loc?'📍':'–'}</td><td>${r.sos&&r.sos.length?'🚨':''}</td></tr>`}).join('')||`<tr><td colspan="8" style="padding:24px;text-align:center;color:var(--mut)">今日未有登記。到「師傅」分頁完成一次流程，或按下方載入示範數據。<br>No entries yet. Run the worker flow, or load demo data below.</td></tr>`}
+  </tbody></table></div>
+  ${sel?detail(sel):`<p class="note">點選一行查看相片同位置，可確認或退回 PPE。Tap a row for photos and location; approve or return the PPE check.</p>`}
+  <div class="row2"><button class="mini" id="dm">載入示範數據 Load demo data</button><button class="mini" id="rs" style="background:var(--bad)">清除全部 Clear all</button><button class="mini" id="cp">複製 CSV Copy CSV</button></div>
+  <p class="note">🧪 試行版：資料存於本機瀏覽器。正式版會連接後台資料庫，多部手機即時同步，並可與現行系統對接。Trial: data lives in this browser. The full version uses a central database so all phones sync live.</p>`;
+ m.querySelectorAll('tr.row').forEach(tr=>tr.onclick=()=>{adminSel=tr.dataset.k;admin()});
+ $('#vb').onclick=()=>{const c=$('#vc').value.trim(),r=rows.find(x=>x.code===c);$('#vr').innerHTML=r?`<div class="pill ${r.status==='cleared'||r.status==='working'?'p-ok':'p-pend'}" style="display:block;border-radius:10px;padding:10px;font-size:14px">${r.status==='cleared'||r.status==='working'?'✅ 有效 Valid':'⏳ 未通過／待確認 Not cleared'} · ${esc(r.name)} (${esc(r.id)}) · ${(SP[r.status]||[''])[0]}</div>`:`<div class="pill p-bad" style="display:block;border-radius:10px;padding:10px;font-size:14px">❌ 找不到 Not found</div>`};
+ $('#dm').onclick=()=>{seed();admin()};$('#rs').onclick=()=>{recs={};save();adminSel=null;admin()};
+ $('#cp').onclick=()=>{const h='date,id,name,trade,status,time_in,time_start,time_out,ppe_ok,lat,lng,sos';const c=[h].concat(rows.map(r=>[r.date,r.id,r.name,r.trade,r.status,hm(r.tIn),hm(r.tStart),hm(r.tOut),PPE.filter(k=>r.ppe[k]&&r.ppe[k].st==='ok').length+'/4',r.loc?r.loc.lat.toFixed(5):'',r.loc?r.loc.lng.toFixed(5):'',(r.sos||[]).length].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))).join('\n');
+  const b=$('#cp');const ok=()=>{b.textContent='已複製 Copied ✔'};try{navigator.clipboard.writeText(c).then(ok,()=>fallback())}catch(e){fallback()}
+  function fallback(){const ta=document.createElement('textarea');ta.value=c;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}};
+ const ap=$('#ap'),rj=$('#rj');if(ap)ap.onclick=()=>{sel.status=sel.status==='pending'||sel.status==='rejected'?'cleared':sel.status;PPE.forEach(k=>{if(sel.ppe[k])sel.ppe[k].st='ok'});save();admin()};
+ if(rj)rj.onclick=()=>{sel.status='rejected';save();admin()}}
+const rkeyOf=r=>r.date+'_'+r.id;
+function detail(r){return `<div class="card" style="margin-top:12px"><div class="h">${esc(r.name)} · ${esc(r.id)} <span class="pill ${SP[r.status][1]}">${SP[r.status][0]}</span></div>
+ <div class="note" style="margin:0">${esc(r.trade)} · 登記 ${hm(r.tIn)} · 入場 ${hm(r.tStart)} · 收工 ${hm(r.tOut)} · 班前確認 ${r.toolbox?'✅':'–'}</div>
+ <div class="det">${PPE.map(k=>{const p=r.ppe[k];return `<figure>${p&&p.img?`<img alt="${k}" src="${p.img}">`:`<div class="ph">${PPEI[k]}</div>`}<div>${T[k][0]} ${T[k][1]}</div>${p?`<span class="pill ${p.st==='ok'?'p-ok':'p-pend'}">${p.st==='ok'?'OK':'待確認'}</span>`:'–'}</figure>`}).join('')}</div>
+ <div>${r.loc?`📍 ${r.loc.lat.toFixed(5)}, ${r.loc.lng.toFixed(5)} (±${r.loc.acc}m)${r.loc.demo?' demo':''} · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${r.loc.lat},${r.loc.lng}">地圖 Map</a>`:'📍 未有位置 No location'}</div>
+ ${r.sos&&r.sos.length?`<div style="color:var(--bad);font-weight:700;margin-top:6px">🚨 SOS × ${r.sos.length} · ${hm(r.sos[r.sos.length-1].t)}</div>`:''}
+ <div class="row2"><button class="mini" id="ap" style="background:var(--ok)">✅ 確認通過 Approve</button><button class="mini" id="rj" style="background:var(--bad)">↩ 退回 Return</button></div></div>`}
+/* ---------- shell ---------- */
+const $=s=>document.querySelector(s);
+function show(t){tab=t;$('#tw').setAttribute('aria-selected',t==='worker');$('#ta').setAttribute('aria-selected',t==='admin');clearInterval(poll);t==='worker'?worker():admin();window.scrollTo(0,0)}
+$('#tw').onclick=()=>show('worker');$('#ta').onclick=()=>show('admin');
+$('#ft').textContent=CFG.credits;
+show(location.hash==='#admin'?'admin':'worker');
+</script>
+
+</body></html>
